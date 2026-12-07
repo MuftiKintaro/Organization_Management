@@ -157,7 +157,7 @@
         </section>
 
 
-        <!-- PROGRAM KERJA (DARI DATABASE MYSQL VIA ELOQUENT ORM) -->
+        <!-- PROGRAM KERJA (DARI DATABASE MYSQL VIA ELOQUENT ORM + STORAGE IMAGE) -->
         <section id="program" class="section">
             <div class="container">
                 <div class="section-heading">
@@ -182,6 +182,14 @@
                         @endphp
                         <article class="card">
                             <div class="card-body">
+                                @if ($item->image)
+                                    <div style="margin-bottom: 14px; border-radius: 10px; overflow: hidden; border: 1px solid #1e293b;">
+                                        <img src="{{ asset('storage/' . $item->image) }}"
+                                             alt="{{ $item->judul }}"
+                                             style="width: 100%; height: 170px; object-fit: cover; display: block;">
+                                    </div>
+                                @endif
+
                                 <span class="status {{ $statusClass }}">{{ $statusText }}</span>
                                 <h3>{{ $item->icon ?? '🎮' }} {{ $item->judul }}</h3>
                                 <p>{{ $item->deskripsi }}</p>

@@ -14,7 +14,7 @@
             <a href="{{ route('dashboard') }}" style="color: #94a3b8; font-size: 0.85rem;">← Kembali</a>
         </div>
 
-        <form action="{{ route('programs.store') }}" method="POST">
+        <form action="{{ route('programs.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="form-group">
@@ -50,6 +50,14 @@
             <div class="form-group">
                 <label for="tanggal">Target Tanggal Pelaksanaan</label>
                 <input type="text" id="tanggal" name="tanggal" value="{{ old('tanggal') }}" placeholder="Contoh: 20 Desember 2026">
+            </div>
+
+            <div class="form-group">
+                <label for="image">Poster / Banner Program Kerja (Wajib · Maks 2MB)</label>
+                <input type="file" id="image" name="image" accept="image/*" style="width: 100%; padding: 10px; background-color: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #f8fafc;">
+                @error('image')
+                    <span style="color: #f87171; font-size: 12px; display: block; margin-top: 5px;">⚠️ {{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">

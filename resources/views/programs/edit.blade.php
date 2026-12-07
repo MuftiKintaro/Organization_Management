@@ -14,7 +14,7 @@
             <a href="{{ route('dashboard') }}" style="color: #94a3b8; font-size: 0.85rem;">← Kembali</a>
         </div>
 
-        <form action="{{ route('programs.update', $program->id) }}" method="POST">
+        <form action="{{ route('programs.update', $program->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -51,6 +51,20 @@
             <div class="form-group">
                 <label for="tanggal">Target Tanggal Pelaksanaan</label>
                 <input type="text" id="tanggal" name="tanggal" value="{{ old('tanggal', $program->tanggal) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="image">Ganti Poster / Banner (Opsional · Maks 2MB)</label>
+                @if ($program->image)
+                    <div style="margin-bottom: 10px;">
+                        <img src="{{ asset('storage/' . $program->image) }}" alt="{{ $program->judul }}" style="width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid #334155;">
+                        <small style="color: #94a3b8; display: block; margin-top: 4px;">Path saat ini: {{ $program->image }}</small>
+                    </div>
+                @endif
+                <input type="file" id="image" name="image" accept="image/*" style="width: 100%; padding: 10px; background-color: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #f8fafc;">
+                @error('image')
+                    <span style="color: #f87171; font-size: 12px; display: block; margin-top: 5px;">⚠️ {{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">

@@ -13,6 +13,7 @@ class Program extends Model
         'judul',
         'icon',
         'deskripsi',
+        'image',
         'status',
         'tanggal',
     ];

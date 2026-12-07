@@ -235,7 +235,7 @@
             </div>
         </section>
 
-        <!-- MODUL PROGRAM KERJA & KEGIATAN (CRUD LENGKAP VIA PROGRAMCONTROLLER) -->
+        <!-- MODUL PROGRAM KERJA & KEGIATAN (CRUD LENGKAP + DISPLAY IMAGE) -->
         <section id="proker-section" class="tab-content">
             <div class="dashboard-card">
                 <div class="card-header-flex">
@@ -259,6 +259,14 @@
                         @endphp
                         <article class="card">
                             <div class="card-body">
+                                @if ($item->image)
+                                    <div style="margin-bottom: 12px; border-radius: 10px; overflow: hidden; border: 1px solid #1e293b;">
+                                        <img src="{{ asset('storage/' . $item->image) }}"
+                                             alt="{{ $item->judul }}"
+                                             style="width: 100%; height: 150px; object-fit: cover; display: block;">
+                                    </div>
+                                @endif
+
                                 <span class="status {{ $statusClass }}">{{ $statusText }}</span>
                                 <h3>{{ $item->icon ?? '🎮' }} {{ $item->judul }}</h3>
                                 <p>{{ $item->deskripsi }}</p>

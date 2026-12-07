@@ -182,6 +182,15 @@
                         </div>
                         <a href="{{ url('/pengurus') }}" style="color: #38bdf8; text-decoration: none; font-size: 0.85rem; font-weight: 600;">← Kembali ke Semua Proker</a>
                     </div>
+
+                    @if ($selectedProgram->image)
+                        <div style="margin: 14px 0; border-radius: 10px; overflow: hidden; border: 1px solid #334155;">
+                            <img src="{{ asset('storage/' . $selectedProgram->image) }}"
+                                 alt="{{ $selectedProgram->judul }}"
+                                 style="width: 100%; max-height: 280px; object-fit: cover; display: block;">
+                        </div>
+                    @endif
+
                     <div style="font-size: 2.5rem; margin-bottom: 10px;">{{ $selectedProgram->icon ?? '🎮' }}</div>
                     <h3 style="color: #38bdf8; margin: 0 0 8px 0; font-size: 1.35rem;">{{ $selectedProgram->judul }}</h3>
                     <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; margin: 0 0 15px 0;">
@@ -213,6 +222,14 @@
                         @endphp
                         <div class="neon-card" style="background: #1e293b; padding: 22px; border-radius: 14px; text-align: center; border: 1px solid #334155; display: flex; flex-direction: column; justify-content: space-between;">
                             <div>
+                                @if ($prog->image)
+                                    <div style="margin-bottom: 12px; border-radius: 8px; overflow: hidden; border: 1px solid #334155;">
+                                        <img src="{{ asset('storage/' . $prog->image) }}"
+                                             alt="{{ $prog->judul }}"
+                                             style="width: 100%; height: 140px; object-fit: cover; display: block;">
+                                    </div>
+                                @endif
+
                                 <span style="background-color: {{ $badgeColor }}; color: #ffffff; font-size: 0.7rem; font-weight: bold; padding: 3px 10px; border-radius: 20px; text-transform: uppercase;">
                                     {{ $statusText }}
                                 </span>
