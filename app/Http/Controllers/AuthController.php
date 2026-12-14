@@ -13,7 +13,10 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (! $token = auth('api')->attempt($credentials)) {
+        /** @var mixed $guard */
+        $guard = auth('api');
+
+        if (! $token = $guard->attempt($credentials)) {
             return response()->json([
                 'error' => 'Unauthorized: Email atau password salah.'
             ], 401);
@@ -24,12 +27,17 @@ class AuthController extends Controller
 
     public function me()
     {
-        return response()->json(auth('api')->user());
+        /** @var mixed $guard */
+        $guard = auth('api');
+
+        return response()->json($guard->user());
     }
 
     public function logout()
     {
-        auth('api')->logout();
+        /** @var mixed $guard */
+        $guard = auth('api');
+        $guard->logout();
 
         return response()->json([
             'message' => 'Berhasil logout dari sesi JWT.'
@@ -38,12 +46,15 @@ class AuthController extends Controller
 
     public function refresh()
     {
-        return $this->respondWithToken(auth('api')->refresh());
+        /** @var mixed $guard */
+        $guard = auth('api');
+
+        return $this->respondWithToken($guard->refresh());
     }
 
     protected function respondWithToken($token)
     {
-        /** @var \Tymon\JWTAuth\JWTGuard $guard */
+        /** @var mixed $guard */
         $guard = auth('api');
 
         return response()->json([

@@ -502,8 +502,13 @@
                 setTimeout(() => {
                     document.getElementById('login-modal').classList.remove('active');
                     msgEl.textContent = '';
-                    updateJwtUI();
-                    loadProgramsFromApi();
+
+                    if (role === 'pengurus') {
+                        window.location.href = "{{ url('/dashboard') }}";
+                    } else {
+                        updateJwtUI();
+                        loadProgramsFromApi();
+                    }
                 }, 500);
             } catch (err) {
                 msgEl.style.color = '#f87171';
