@@ -22,6 +22,15 @@ class AuthController extends Controller
             ], 401);
         }
 
+        // Validasi role khusus Pengurus di sisi backend
+        $user = $guard->user();
+        if (! $user || $user->role !== 'pengurus') {
+            $guard->logout();
+            return response()->json([
+                'error' => 'Akses ditolak. Portal ini khusus untuk Pengurus.'
+            ], 403);
+        }
+
         return $this->respondWithToken($token);
     }
 
