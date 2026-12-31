@@ -1,66 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cyber Esport UKM — Organization Management (Monorepo)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform manajemen organisasi **Unit Kegiatan Mahasiswa (UKM) Cyber Esport** berbasis arsitektur **Monorepo (`backend/` + `frontend/`)**. Dirancang untuk mengelola informasi divisi game kompetitif (Valorant, MLBB, Caster & Production), prestasi, struktur pengurus (BPH), jadwal scrim & turnamen, serta program kerja mahasiswa dengan pembagian hak akses **2 Role (`admin` vs `user`)**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Struktur Monorepo
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```text
+Organization_Management/
+├── backend/          # Laravel 10 REST API (JWT Auth, RBAC admin/user, CRUD, Seeder, SQLite/MySQL)
+├── frontend/         # React 18 + Vite + Tailwind CSS (SPA, Admin Dashboard, Local Seed Fallback)
+├── .gitignore
+└── README.md
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Backend (`backend/`)**: Laravel 10, PHP 8.2+, JWT Auth (`php-open-source-saver/jwt-auth`), Eloquent ORM
+- **Frontend (`frontend/`)**: React 18, Vite 6, Tailwind CSS 3, React Router 6, Lucide Icons
+- **Database**: MySQL (lokal/Laragon) & kompatibel penuh dengan **SQLite Auto-DB** (`gitrun`)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Pembagian Hak Akses (Role `user` vs `admin`)
 
-## Laravel Sponsors
+| Fitur / Akses | Role `user` (Anggota / Mahasiswa) | Role `admin` (Pengurus UKM) |
+| :--- | :--- | :--- |
+| Halaman Utama (Divisi, Prestasi, Pengurus, FAQ) | Lihat saja | Lihat saja |
+| Program Kerja (`GET /api/programs`) | Lihat daftar & detail | Lihat + Tambah, Edit, Hapus + Upload gambar |
+| Jadwal Scrim & Turnamen (`GET /api/schedules`) | Lihat jadwal per divisi | Lihat + Tambah, Edit, Hapus |
+| Dashboard Admin (`/dashboard`) | Ditolak (dialihkan ke `/profile`) | Akses penuh + Statistik + Data Anggota |
+| Registrasi Akun (`/register`) | Daftar mandiri (role otomatis `user`) | Dibuat manual via seeder / database |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+> Seluruh aksi CRUD (**Program Kerja** dan **Jadwal Scrim & Turnamen**) dipusatkan secara rapi di dalam **Dashboard Admin (`/dashboard`)**.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Akun Demo (Wajib Aktif)
 
-## Contributing
+| Role | Email | Password | Akses |
+| :--- | :--- | :--- | :--- |
+| **Admin** (Pengurus) | `admin@ukmesport.ac.id` | `Admin123!` | Akses penuh Dashboard Admin & seluruh CRUD |
+| **User** (Anggota) | `user@ukmesport.ac.id` | `User123!` | Lihat konten publik, jadwal, dan kelola profil pribadi |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> Di halaman `/login` tersedia tombol **Isi Otomatis Akun Demo** untuk mempermudah pengujian satu klik.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Fitur Utama
 
-## Security Vulnerabilities
+1. **Autentikasi JWT & Registrasi Mandiri** — Self-registration otomatis memberi role `user`, sedangkan akun `admin` dibuat khusus lewat seeder.
+2. **Landing Page Profesional** — Tema Crimson Tactical dark mode, statistik organisasi, divisi interaktif, Hall of Fame, profil Ketua Umum & BPH, program kerja dengan filter/pencarian & modal detail, serta FAQ accordion.
+3. **Jadwal Scrim & Turnamen per Divisi** — Klik kartu divisi Valorant, MLBB, atau Caster di halaman utama untuk melihat jadwal terkini dari API.
+4. **Dashboard Admin (`/dashboard`)** — Terdiri dari 4 menu:
+   - *Ringkasan Statistik* (KPI & grafik distribusi status/divisi)
+   - *Program Kerja* (CRUD lengkap + upload gambar + preview)
+   - *Jadwal Scrim & Turnamen* (CRUD lengkap + filter divisi & tipe)
+   - *Data Anggota* (tabel seluruh akun terdaftar & role)
+5. **Profil Pengguna (`/profile`)** — Edit nama dan ganti password dengan validasi.
+6. **Mode Fallback Otomatis (`frontend/`)** — Jika frontend dijalankan tanpa server backend aktif (mis. preview statis di GitKarya / `gitrun`), aplikasi otomatis menggunakan pre-seeded data lokal agar seluruh halaman langsung terisi penuh dan tetap interaktif.
+7. **Aset Gambar Lokal** — Seluruh gambar tersimpan di `public/images/` (tanpa external hotlink yang berisiko mati).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Cara Menjalankan Lokal
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 1. Backend (Laravel API)
+
+```bash
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan jwt:secret
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan serve
+```
+
+> Untuk menggunakan SQLite lokal, ubah `DB_CONNECTION=sqlite` pada file `.env` dan pastikan file `database/database.sqlite` tersedia.
+
+### 2. Frontend (React + Vite + Tailwind CSS)
+
+Buka terminal baru:
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Untuk menghubungkan Vite dev server ke server backend lokal Anda, isi `VITE_DEV_PROXY_TARGET` pada `frontend/.env` sesuai URL server backend Anda (tanpa melakukan hardcode URL di dalam source code).
+
+### 3. Build Produksi Frontend
+
+```bash
+cd frontend
+npm ci && npm run build
+npm run preview
+```
+
+---
+
+## Video Marketing & Pameran
+
+- Instagram (Publik): https://www.instagram.com/reel/... *(mention/tag `gitkarya.rajatransform.com` — silakan perbarui dengan tautan Reels proyek setelah diunggah)*
