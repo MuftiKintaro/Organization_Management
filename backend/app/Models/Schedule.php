@@ -16,6 +16,13 @@ class Schedule extends Model
         'date',
         'time',
         'location',
+        'room_link',
+        'captain_contact',
         'opponent',
     ];
+
+    public function registrations()
+    {
+        return $this->hasMany(ScheduleRegistration::class);
+    }
 }

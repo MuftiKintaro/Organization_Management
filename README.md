@@ -1,6 +1,6 @@
 # Cyber Esport UKM — Organization Management (Monorepo)
 
-Platform manajemen organisasi **Unit Kegiatan Mahasiswa (UKM) Cyber Esport** berbasis arsitektur **Monorepo (`backend/` + `frontend/`)**. Dirancang untuk mengelola informasi divisi game kompetitif (Valorant, MLBB, Caster & Production), prestasi, struktur pengurus (BPH), jadwal scrim & turnamen, serta program kerja mahasiswa dengan pembagian hak akses **2 Role (`admin` vs `user`)**.
+Platform manajemen organisasi **Unit Kegiatan Mahasiswa (UKM) Cyber Esport** berbasis arsitektur **Monorepo (`backend/` + `frontend/`)**. Dirancang untuk mengelola informasi divisi game kompetitif (Valorant, MLBB, Caster & Production), prestasi, struktur pengurus (BPH), jadwal scrim & turnamen, pendaftaran kegiatan, aspirasi anggota, serta program kerja mahasiswa dengan pembagian hak akses **Tamu vs Member (`user`) vs Admin (`admin`)**.
 
 ---
 
@@ -24,26 +24,26 @@ Organization_Management/
 
 ---
 
-## Pembagian Hak Akses (Role `user` vs `admin`)
+## Perbandingan Hak Akses: Belum Login (Tamu) vs Role `user` (Member) vs `admin`
 
-| Fitur / Akses | Role `user` (Anggota / Mahasiswa) | Role `admin` (Pengurus UKM) |
-| :--- | :--- | :--- |
-| Halaman Utama (Divisi, Prestasi, Pengurus, FAQ) | Lihat saja | Lihat saja |
-| Program Kerja (`GET /api/programs`) | Lihat daftar & detail | Lihat + Tambah, Edit, Hapus + Upload gambar |
-| Jadwal Scrim & Turnamen (`GET /api/schedules`) | Lihat jadwal per divisi | Lihat + Tambah, Edit, Hapus |
-| Dashboard Admin (`/dashboard`) | Ditolak (dialihkan ke `/profile`) | Akses penuh + Statistik + Data Anggota |
-| Registrasi Akun (`/register`) | Daftar mandiri (role otomatis `user`) | Dibuat manual via seeder / database |
+| Aspek | Belum Login (Tamu) | Sudah Login (`user` / Member) | `admin` (Pengurus UKM) |
+| :--- | :--- | :--- | :--- |
+| **Identitas & Status** | Anonim (`Mode Tamu`) | Punya akun, token JWT (`auth:api`), dan status `Member: [Nama]` | Akun Pengurus, token JWT (`auth:api`), status `Admin: [Nama]` |
+| **Jadwal Scrim & Turnamen** | Lihat info publik (judul, tanggal, tipe, lawan, lokasi umum) | Lihat detail lengkap (**link room / Discord scrim**, **kontak kapten**) | Lihat detail lengkap + CRUD jadwal |
+| **Pendaftaran / Aksi** | Diarahkan ke info umum / form Open Recruitment | Bisa **daftar ikut scrim / event** & **kirim aspirasi/saran langsung** tanpa isi ulang nama & email | Akses penuh manajemen & tinjau aspirasi |
+| **Profil & Keanggotaan** | Tidak ada (dialihkan ke `/login`) | Halaman profil `/profile` (data diri, **divisi**, **riwayat kegiatan**, & riwayat aspirasi) | Akses profil & Dashboard Admin `/dashboard` |
+| **Hak CRUD Program & Jadwal** | Tidak bisa (`401 Unauthorized`) | Tidak bisa (**`403 Forbidden`** di backend) | Penuh (Tambah, Edit, Hapus + Upload gambar) |
 
-> Seluruh aksi CRUD (**Program Kerja** dan **Jadwal Scrim & Turnamen**) dipusatkan secara rapi di dalam **Dashboard Admin (`/dashboard`)**.
+> Seluruh aksi CRUD (**Program Kerja**, **Jadwal Scrim & Turnamen**, dan moderasi **Aspirasi Anggota**) dipusatkan di dalam **Dashboard Admin (`/dashboard`)**.
 
 ---
 
 ## Akun Demo (Wajib Aktif)
 
-| Role | Email | Password | Akses |
-| :--- | :--- | :--- | :--- |
-| **Admin** (Pengurus) | `admin@ukmesport.ac.id` | `Admin123!` | Akses penuh Dashboard Admin & seluruh CRUD |
-| **User** (Anggota) | `user@ukmesport.ac.id` | `User123!` | Lihat konten publik, jadwal, dan kelola profil pribadi |
+| Role | Email | Password | Divisi | Akses |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** (Pengurus) | `admin@ukmesport.ac.id` | `Admin123!` | Umum | Akses penuh Dashboard Admin, CRUD, & moderasi aspirasi |
+| **User** (Member) | `user@ukmesport.ac.id` | `User123!` | Valorant | Detail jadwal penuh (Discord & kontak kapten), daftar scrim, kirim aspirasi, profil & riwayat |
 
 > Di halaman `/login` tersedia tombol **Isi Otomatis Akun Demo** untuk mempermudah pengujian satu klik.
 
@@ -51,17 +51,19 @@ Organization_Management/
 
 ## Fitur Utama
 
-1. **Autentikasi JWT & Registrasi Mandiri** — Self-registration otomatis memberi role `user`, sedangkan akun `admin` dibuat khusus lewat seeder.
-2. **Landing Page Profesional** — Tema Crimson Tactical dark mode, statistik organisasi, divisi interaktif, Hall of Fame, profil Ketua Umum & BPH, program kerja dengan filter/pencarian & modal detail, serta FAQ accordion.
-3. **Jadwal Scrim & Turnamen per Divisi** — Klik kartu divisi Valorant, MLBB, atau Caster di halaman utama untuk melihat jadwal terkini dari API.
-4. **Dashboard Admin (`/dashboard`)** — Terdiri dari 4 menu:
+1. **Autentikasi JWT & Registrasi Mandiri** — Self-registration dengan pilihan divisi (`Valorant`, `MLBB`, `Caster`, `Umum`) otomatis memberi role `user` (aman dari eskalasi privilege).
+2. **Proteksi Data Jadwal (Tamu vs Member)** — Backend (`GET /api/schedules`) menyembunyikan `room_link` dan `captain_contact` untuk Tamu (`is_private_locked: true`), dan membukanya otomatis bagi Member/Admin terautentikasi.
+3. **Pendaftaran Scrim/Event & Aspirasi Instan** — Member yang sudah login cukup satu klik untuk daftar/batal ikut scrim atau mengirim aspirasi/saran tanpa mengisi ulang nama & email (`POST /api/schedules/{id}/register`, `POST /api/aspirations`).
+4. **Profil & Riwayat Kegiatan Member (`/profile`)** — Edit nama, divisi, ganti password, pantau daftar scrim/event yang diikuti (lengkap dengan tautan Discord), serta riwayat status aspirasi (`Menunggu`, `Ditinjau`, `Selesai`).
+5. **Landing Page Profesional** — Tema Crimson Tactical dark mode, statistik organisasi, divisi interaktif, Hall of Fame, profil Ketua Umum & BPH, program kerja dengan filter/pencarian & modal detail, serta FAQ accordion.
+6. **Dashboard Admin (`/dashboard`)** — Terdiri dari 5 menu:
    - *Ringkasan Statistik* (KPI & grafik distribusi status/divisi)
    - *Program Kerja* (CRUD lengkap + upload gambar + preview)
-   - *Jadwal Scrim & Turnamen* (CRUD lengkap + filter divisi & tipe)
-   - *Data Anggota* (tabel seluruh akun terdaftar & role)
-5. **Profil Pengguna (`/profile`)** — Edit nama dan ganti password dengan validasi.
-6. **Mode Fallback Otomatis (`frontend/`)** — Jika frontend dijalankan tanpa server backend aktif (mis. preview statis di GitKarya / `gitrun`), aplikasi otomatis menggunakan pre-seeded data lokal agar seluruh halaman langsung terisi penuh dan tetap interaktif.
-7. **Aset Gambar Lokal** — Seluruh gambar tersimpan di `public/images/` (tanpa external hotlink yang berisiko mati).
+   - *Jadwal Scrim & Turnamen* (CRUD lengkap termasuk link room Discord & kontak kapten)
+   - *Aspirasi Anggota* (lihat masukan anggota & perbarui status penanganan)
+   - *Data Anggota* (tabel seluruh akun terdaftar, divisi, & role)
+7. **Mode Fallback Otomatis (`frontend/`)** — Jika frontend dijalankan tanpa server backend aktif (mis. preview statis di GitKarya / `gitrun`), aplikasi otomatis menggunakan pre-seeded data lokal agar seluruh fitur (termasuk Guest vs Member) tetap tampil penuh dan interaktif.
+8. **Aset Gambar Lokal** — Seluruh gambar tersimpan di `public/images/` (tanpa external hotlink yang berisiko mati).
 
 ---
 

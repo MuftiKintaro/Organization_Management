@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Aspiration;
 use App\Models\Program;
 use App\Models\Schedule;
+use App\Models\ScheduleRegistration;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
@@ -43,9 +46,11 @@ class AdminController extends Controller
                 ],
             ],
             'users' => [
-                'total'  => User::count(),
-                'admins' => User::where('role', 'admin')->count(),
-                'members' => User::where('role', 'user')->count(),
+                'total'         => User::count(),
+                'admins'        => User::where('role', 'admin')->count(),
+                'members'       => User::where('role', 'user')->count(),
+                'registrations' => ScheduleRegistration::count(),
+                'aspirations'   => Aspiration::count(),
             ],
         ], 200);
     }
@@ -53,12 +58,46 @@ class AdminController extends Controller
     public function users()
     {
         $users = User::query()
-            ->select(['id', 'name', 'email', 'role', 'created_at'])
+            ->select(['id', 'name', 'email', 'role', 'division', 'created_at'])
             ->orderByDesc('created_at')
             ->get();
 
         return response()->json([
             'data' => $users,
+        ], 200);
+    }
+
+    public function aspirations()
+    {
+        $aspirations = Aspiration::query()
+            ->with('user:id,name,email,division,role')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json([
+            'data' => $aspirations,
+        ], 200);
+    }
+
+    public function updateAspirationStatus(Request $request, $id)
+    {
+        $aspiration = Aspiration::find($id);
+        if (! $aspiration) {
+            return response()->json([
+                'message' => 'Aspirasi tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'status' => 'required|in:Menunggu,Ditinjau,Selesai',
+        ]);
+
+        $aspiration->update(['status' => $validated['status']]);
+        $aspiration->load('user:id,name,email,division,role');
+
+        return response()->json([
+            'message' => 'Status aspirasi diperbarui.',
+            'data'    => $aspiration,
         ], 200);
     }
 }

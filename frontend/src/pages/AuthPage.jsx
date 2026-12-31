@@ -27,6 +27,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
+    division: 'Valorant',
     password: '',
     password_confirmation: '',
   });
@@ -63,10 +64,11 @@ export default function AuthPage({ defaultMode = 'login' }) {
         const user = await register({
           name: form.name.trim(),
           email: form.email.trim(),
+          division: form.division,
           password: form.password,
           password_confirmation: form.password_confirmation,
         });
-        toast.success(`Akun berhasil dibuat! Role kamu: ${user.role}.`);
+        toast.success(`Akun berhasil dibuat! Member: ${user.name}.`);
         navigate('/profile', { replace: true });
       }
     } catch (err) {
@@ -188,18 +190,35 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {mode === 'register' && (
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                  Nama Lengkap
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Contoh: Raka Pratama"
-                  className="input-dark"
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                    Nama Lengkap
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Contoh: Raka Pratama"
+                    className="input-dark"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                    Divisi Pilihan
+                  </label>
+                  <select
+                    value={form.division}
+                    onChange={(e) => setForm({ ...form, division: e.target.value })}
+                    className="input-dark"
+                  >
+                    <option value="Valorant">Valorant</option>
+                    <option value="MLBB">MLBB</option>
+                    <option value="Caster">Caster &amp; Production</option>
+                    <option value="Umum">Umum / Komunitas</option>
+                  </select>
+                </div>
               </div>
             )}
 

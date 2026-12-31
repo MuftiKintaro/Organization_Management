@@ -258,6 +258,8 @@ export const SEED_SCHEDULES = [
     time: '19:30 WIB',
     opponent: 'Tim Valorant Universitas Mitra',
     location: 'Online (Custom Room & Discord)',
+    room_link: 'https://discord.gg/cyber-esport-valorant-scrim',
+    captain_contact: 'Raka (Kapten Valorant) — WA 0812-3456-7801 / Discord @raka.vlr',
     created_at: '2026-12-20T10:00:00Z',
   },
   {
@@ -269,6 +271,8 @@ export const SEED_SCHEDULES = [
     time: '13:00 WIB',
     opponent: 'TBD (Upper Bracket)',
     location: 'Auditorium Kampus / Live YouTube',
+    room_link: 'https://discord.gg/cyber-esport-cvc-playoff',
+    captain_contact: 'Budi (Admin UKM) — WA 0812-3456-7890 / Discord @budi.ukm',
     created_at: '2026-12-20T10:05:00Z',
   },
   {
@@ -280,6 +284,8 @@ export const SEED_SCHEDULES = [
     time: '16:00 WIB',
     opponent: null,
     location: 'Lab Multimedia Ruang 2',
+    room_link: 'https://discord.gg/cyber-esport-vod-review',
+    captain_contact: 'Coach Dimas — WA 0812-3456-7802 / Discord @dimas.coach',
     created_at: '2026-12-20T10:10:00Z',
   },
   {
@@ -291,6 +297,8 @@ export const SEED_SCHEDULES = [
     time: '20:00 WIB',
     opponent: 'Squad Himpunan Informatika',
     location: 'Online (Lobby Turnamen)',
+    room_link: 'https://discord.gg/cyber-esport-mlbb-scrim',
+    captain_contact: 'Reynaldi (Kapten MLBB) — WA 0812-3456-7803 / Discord @rey.mlbb',
     created_at: '2026-12-20T10:15:00Z',
   },
   {
@@ -302,6 +310,8 @@ export const SEED_SCHEDULES = [
     time: '10:00 WIB',
     opponent: 'Pool A Regional',
     location: 'Lab Multimedia',
+    room_link: 'https://discord.gg/cyber-esport-mlbb-liga',
+    captain_contact: 'Reynaldi (Kapten MLBB) — WA 0812-3456-7803 / Discord @rey.mlbb',
     created_at: '2026-12-20T10:20:00Z',
   },
   {
@@ -313,6 +323,8 @@ export const SEED_SCHEDULES = [
     time: '19:00 WIB',
     opponent: 'Cyber Esport Roster B',
     location: 'Online (Discord Voice Channel)',
+    room_link: 'https://discord.gg/cyber-esport-mlbb-internal',
+    captain_contact: 'Siti Rahma (Manajer Divisi) — WA 0812-3456-7804',
     created_at: '2026-12-20T10:25:00Z',
   },
   {
@@ -324,6 +336,8 @@ export const SEED_SCHEDULES = [
     time: '15:00 WIB',
     opponent: null,
     location: 'Studio Broadcast Lab Multimedia',
+    room_link: 'https://discord.gg/cyber-esport-broadcast',
+    captain_contact: 'Nabila (Koord. Caster) — WA 0812-3456-7805 / Discord @nabila.cast',
     created_at: '2026-12-20T10:30:00Z',
   },
   {
@@ -335,6 +349,8 @@ export const SEED_SCHEDULES = [
     time: '12:30 WIB',
     opponent: 'Tim Broadcast Kampus',
     location: 'Auditorium Kampus',
+    room_link: 'https://discord.gg/cyber-esport-playoff-crew',
+    captain_contact: 'Nabila (Koord. Caster) — WA 0812-3456-7805 / Discord @nabila.cast',
     created_at: '2026-12-20T10:35:00Z',
   },
 ];
@@ -345,6 +361,7 @@ export const SEED_USERS = [
     name: 'Budi Anantha (Admin)',
     email: 'admin@ukmesport.ac.id',
     role: 'admin',
+    division: 'Umum',
     created_at: '2026-09-01T08:00:00Z',
   },
   {
@@ -352,6 +369,7 @@ export const SEED_USERS = [
     name: 'Raka Pratama',
     email: 'user@ukmesport.ac.id',
     role: 'user',
+    division: 'Valorant',
     created_at: '2026-10-10T09:00:00Z',
   },
   {
@@ -359,6 +377,7 @@ export const SEED_USERS = [
     name: 'Reynaldi Saputra',
     email: 'reynaldi@ukmesport.ac.id',
     role: 'user',
+    division: 'MLBB',
     created_at: '2026-10-14T11:20:00Z',
   },
   {
@@ -366,6 +385,7 @@ export const SEED_USERS = [
     name: 'Siti Rahma Putri',
     email: 'siti.rahma@ukmesport.ac.id',
     role: 'user',
+    division: 'Caster',
     created_at: '2026-11-02T13:15:00Z',
   },
   {
@@ -373,6 +393,7 @@ export const SEED_USERS = [
     name: 'Dimas Wijaya',
     email: 'dimas.w@ukmesport.ac.id',
     role: 'user',
+    division: 'Valorant',
     created_at: '2026-11-19T14:40:00Z',
   },
   {
@@ -380,6 +401,49 @@ export const SEED_USERS = [
     name: 'Nabila Azahra',
     email: 'nabila.a@ukmesport.ac.id',
     role: 'user',
+    division: 'Caster',
     created_at: '2026-12-05T16:10:00Z',
+  },
+];
+
+export const SEED_REGISTRATIONS = [
+  {
+    id: 1,
+    user_id: 2,
+    schedule_id: 1,
+    note: 'Role Duelist / Initiator — siap hadir 19:15 WIB',
+    status: 'Terdaftar',
+    created_at: '2026-12-22T09:00:00Z',
+  },
+  {
+    id: 2,
+    user_id: 2,
+    schedule_id: 3,
+    note: 'Ingin ikut review map Ascent',
+    status: 'Terdaftar',
+    created_at: '2026-12-24T10:30:00Z',
+  },
+];
+
+export const SEED_ASPIRATIONS = [
+  {
+    id: 1,
+    user_id: 2,
+    category: 'Saran',
+    subject: 'Usulan Jadwal Scrim Tambahan Weekend',
+    message:
+      'Mohon dipertimbangkan sesi scrim tambahan hari Minggu malam agar roster cadangan bisa ikut berlatih.',
+    status: 'Ditinjau',
+    created_at: '2026-12-23T14:00:00Z',
+  },
+  {
+    id: 2,
+    user_id: 2,
+    category: 'Event',
+    subject: 'Permintaan Materi Setup OBS Dasar',
+    message:
+      'Apakah bisa diadakan rekaman VOD dari workshop OBS kemarin untuk dipelajari ulang anggota baru?',
+    status: 'Selesai',
+    created_at: '2026-12-25T16:15:00Z',
   },
 ];

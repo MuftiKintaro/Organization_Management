@@ -94,7 +94,9 @@ export default function Navbar() {
               )}
               <Link to="/profile" className="btn-secondary px-3.5 py-2 text-xs">
                 <UserIcon className="h-3.5 w-3.5 text-crimson-400" />
-                <span className="max-w-[120px] truncate">{user?.name}</span>
+                <span className="max-w-[170px] truncate">
+                  {isAdmin ? `Admin: ${user?.name}` : `Member: ${user?.name}`}
+                </span>
                 <span
                   className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                     isAdmin
@@ -102,7 +104,7 @@ export default function Navbar() {
                       : 'bg-sky-500/20 text-sky-300'
                   }`}
                 >
-                  {user?.role}
+                  JWT
                 </span>
               </Link>
               <button
@@ -117,6 +119,9 @@ export default function Navbar() {
             </>
           ) : (
             <>
+              <span className="rounded-full border border-obsidian-700 bg-obsidian-900 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Mode Tamu
+              </span>
               <Link to="/login" className="btn-ghost text-sm">
                 <LogIn className="h-4 w-4" />
                 Masuk
@@ -185,7 +190,7 @@ export default function Navbar() {
                   className="btn-secondary w-full"
                 >
                   <UserIcon className="h-4 w-4 text-crimson-400" />
-                  Profil ({user?.name})
+                  {isAdmin ? `Admin: ${user?.name}` : `Member: ${user?.name}`}
                 </Link>
                 <button
                   type="button"
@@ -198,6 +203,11 @@ export default function Navbar() {
               </>
             ) : (
               <>
+                <div className="mb-1 text-center">
+                  <span className="inline-flex rounded-full border border-obsidian-700 bg-obsidian-900 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    Mode Tamu (Anonim)
+                  </span>
+                </div>
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}

@@ -17,6 +17,7 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'password',
         'role',
+        'division',
     ];
 
     protected $hidden = [
@@ -32,6 +33,16 @@ class User extends Authenticatable implements JWTSubject
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function registrations()
+    {
+        return $this->hasMany(ScheduleRegistration::class);
+    }
+
+    public function aspirations()
+    {
+        return $this->hasMany(Aspiration::class);
     }
 
     public function getJWTIdentifier()

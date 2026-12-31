@@ -7,7 +7,9 @@
 // =========================================================================
 
 import {
+  SEED_ASPIRATIONS,
   SEED_PROGRAMS,
+  SEED_REGISTRATIONS,
   SEED_SCHEDULES,
   SEED_USERS,
 } from '../data/seedData';
@@ -20,6 +22,8 @@ const KEYS = {
   programs: 'ce_demo_programs',
   schedules: 'ce_demo_schedules',
   users: 'ce_demo_users',
+  registrations: 'ce_demo_registrations',
+  aspirations: 'ce_demo_aspirations',
   mode: 'ce_api_mode', // 'live' | 'demo'
 };
 
@@ -54,6 +58,8 @@ function ensureDemoSeeds() {
   readStore(KEYS.programs, SEED_PROGRAMS);
   readStore(KEYS.schedules, SEED_SCHEDULES);
   readStore(KEYS.users, SEED_USERS);
+  readStore(KEYS.registrations, SEED_REGISTRATIONS);
+  readStore(KEYS.aspirations, SEED_ASPIRATIONS);
 }
 
 function getDemoPasswords() {
@@ -235,11 +241,17 @@ export const authApi = {
     }
   },
 
-  async register({ name, email, password, password_confirmation }) {
+  async register({ name, email, division, password, password_confirmation }) {
     try {
       const data = await requestLive('/register', {
         method: 'POST',
-        body: JSON.stringify({ name, email, password, password_confirmation }),
+        body: JSON.stringify({
+          name,
+          email,
+          division: division || 'Umum',
+          password,
+          password_confirmation,
+        }),
       });
       saveSession(data.access_token, data.user);
       return { token: data.access_token, user: data.user, mode: 'live' };
@@ -264,6 +276,7 @@ export const authApi = {
         name: name.trim(),
         email: normalized,
         role: 'user',
+        division: division || 'Umum',
         created_at: new Date().toISOString(),
       };
       users.unshift(newUser);
@@ -290,12 +303,13 @@ export const authApi = {
     }
   },
 
-  async updateProfile({ name, current_password, new_password, new_password_confirmation }) {
+  async updateProfile({ name, division, current_password, new_password, new_password_confirmation }) {
     try {
       const data = await requestLive('/me', {
         method: 'PUT',
         body: JSON.stringify({
           name,
+          division: division || undefined,
           current_password: current_password || undefined,
           new_password: new_password || undefined,
           new_password_confirmation: new_password_confirmation || undefined,
@@ -318,7 +332,11 @@ export const authApi = {
         }
         setDemoPassword(current.email, new_password);
       }
-      const updated = { ...current, name: name.trim() };
+      const updated = {
+        ...current,
+        name: name.trim(),
+        division: division || current.division || 'Umum',
+      };
       const users = readStore(KEYS.users, SEED_USERS).map((u) =>
         u.id === current.id ? updated : u
       );
@@ -481,10 +499,23 @@ export const schedulesApi = {
     } catch (err) {
       if (!err.isUnavailable) throw err;
       setApiMode('demo');
+      ensureDemoSeeds();
+      const currentUser = getStoredUser();
+      const isAuth = Boolean(currentUser);
+      const regs = readStore(KEYS.registrations, SEED_REGISTRATIONS);
       let list = readStore(KEYS.schedules, SEED_SCHEDULES);
       if (division && division !== 'Semua') list = list.filter((s) => s.division === division);
       if (type && type !== 'Semua') list = list.filter((s) => s.type === type);
-      return list;
+      return list.map((s) => ({
+        ...s,
+        room_link: isAuth ? s.room_link || null : null,
+        captain_contact: isAuth ? s.captain_contact || null : null,
+        is_private_locked: !isAuth,
+        is_registered: isAuth
+          ? regs.some((r) => String(r.user_id) === String(currentUser.id) && String(r.schedule_id) === String(s.id))
+          : false,
+        registrations_count: regs.filter((r) => String(r.schedule_id) === String(s.id)).length,
+      }));
     }
   },
 
@@ -561,6 +592,133 @@ export const schedulesApi = {
 };
 
 // =========================================================================
+// MEMBER ENDPOINTS (Auth required: daftar scrim/event & kirim aspirasi)
+// =========================================================================
+export const memberApi = {
+  async myRegistrations() {
+    try {
+      const data = await requestLive('/member/registrations', { method: 'GET' });
+      return data.data || [];
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      ensureDemoSeeds();
+      const user = getStoredUser();
+      if (!user) throw buildError('Silakan login terlebih dahulu.', 401);
+      const regs = readStore(KEYS.registrations, SEED_REGISTRATIONS).filter(
+        (r) => String(r.user_id) === String(user.id)
+      );
+      const schedules = readStore(KEYS.schedules, SEED_SCHEDULES);
+      return regs.map((r) => ({
+        ...r,
+        schedule: schedules.find((s) => String(s.id) === String(r.schedule_id)) || null,
+      }));
+    }
+  },
+
+  async registerSchedule(scheduleId, note = '') {
+    try {
+      return await requestLive(`/schedules/${scheduleId}/register`, {
+        method: 'POST',
+        body: JSON.stringify({ note: note || null }),
+      });
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      ensureDemoSeeds();
+      const user = getStoredUser();
+      if (!user) throw buildError('Silakan login terlebih dahulu.', 401);
+      const schedules = readStore(KEYS.schedules, SEED_SCHEDULES);
+      const schedule = schedules.find((s) => String(s.id) === String(scheduleId));
+      if (!schedule) throw buildError('Jadwal tidak ditemukan.', 404);
+      const regs = readStore(KEYS.registrations, SEED_REGISTRATIONS);
+      const existing = regs.find(
+        (r) => String(r.user_id) === String(user.id) && String(r.schedule_id) === String(scheduleId)
+      );
+      if (existing) {
+        return { message: 'Kamu sudah terdaftar pada jadwal kegiatan ini.', data: { ...existing, schedule } };
+      }
+      const created = {
+        id: Date.now(),
+        user_id: user.id,
+        schedule_id: schedule.id,
+        note: note || null,
+        status: 'Terdaftar',
+        created_at: new Date().toISOString(),
+      };
+      regs.unshift(created);
+      writeStore(KEYS.registrations, regs);
+      return { message: 'Berhasil mendaftar ke jadwal kegiatan ini!', data: { ...created, schedule } };
+    }
+  },
+
+  async cancelSchedule(scheduleId) {
+    try {
+      return await requestLive(`/schedules/${scheduleId}/register`, {
+        method: 'DELETE',
+      });
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      const user = getStoredUser();
+      if (!user) throw buildError('Silakan login terlebih dahulu.', 401);
+      const regs = readStore(KEYS.registrations, SEED_REGISTRATIONS).filter(
+        (r) => !(String(r.user_id) === String(user.id) && String(r.schedule_id) === String(scheduleId))
+      );
+      writeStore(KEYS.registrations, regs);
+      return { message: 'Pendaftaran kegiatan berhasil dibatalkan.' };
+    }
+  },
+
+  async myAspirations() {
+    try {
+      const data = await requestLive('/member/aspirations', { method: 'GET' });
+      return data.data || [];
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      ensureDemoSeeds();
+      const user = getStoredUser();
+      if (!user) throw buildError('Silakan login terlebih dahulu.', 401);
+      return readStore(KEYS.aspirations, SEED_ASPIRATIONS).filter(
+        (a) => String(a.user_id) === String(user.id)
+      );
+    }
+  },
+
+  async submitAspiration({ category, subject, message }) {
+    try {
+      return await requestLive('/aspirations', {
+        method: 'POST',
+        body: JSON.stringify({ category, subject, message }),
+      });
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      ensureDemoSeeds();
+      const user = getStoredUser();
+      if (!user) throw buildError('Silakan login terlebih dahulu.', 401);
+      if (!message || message.trim().length < 10) {
+        throw buildError('Pesan minimal 10 karakter.', 422);
+      }
+      const list = readStore(KEYS.aspirations, SEED_ASPIRATIONS);
+      const created = {
+        id: Date.now(),
+        user_id: user.id,
+        category: category || 'Saran',
+        subject: subject.trim(),
+        message: message.trim(),
+        status: 'Menunggu',
+        created_at: new Date().toISOString(),
+      };
+      list.unshift(created);
+      writeStore(KEYS.aspirations, list);
+      return { message: 'Aspirasi/saran berhasil dikirim ke pengurus UKM.', data: created };
+    }
+  },
+};
+
+// =========================================================================
 // ADMIN STATS & USERS ENDPOINTS
 // =========================================================================
 export const adminApi = {
@@ -570,9 +728,12 @@ export const adminApi = {
     } catch (err) {
       if (!err.isUnavailable) throw err;
       setApiMode('demo');
+      ensureDemoSeeds();
       const programs = readStore(KEYS.programs, SEED_PROGRAMS);
       const schedules = readStore(KEYS.schedules, SEED_SCHEDULES);
       const users = readStore(KEYS.users, SEED_USERS);
+      const regs = readStore(KEYS.registrations, SEED_REGISTRATIONS);
+      const aspirations = readStore(KEYS.aspirations, SEED_ASPIRATIONS);
       const totalPrograms = programs.length;
       const donePrograms = programs.filter((p) => p.status === 'Terlaksana').length;
 
@@ -599,6 +760,8 @@ export const adminApi = {
           total: users.length,
           admins: users.filter((u) => u.role === 'admin').length,
           members: users.filter((u) => u.role === 'user').length,
+          registrations: regs.length,
+          aspirations: aspirations.length,
         },
       };
     }
@@ -612,6 +775,50 @@ export const adminApi = {
       if (!err.isUnavailable) throw err;
       setApiMode('demo');
       return readStore(KEYS.users, SEED_USERS);
+    }
+  },
+
+  async aspirations() {
+    try {
+      const data = await requestLive('/admin/aspirations', { method: 'GET' });
+      return data.data || [];
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      ensureDemoSeeds();
+      const users = readStore(KEYS.users, SEED_USERS);
+      return readStore(KEYS.aspirations, SEED_ASPIRATIONS).map((a) => ({
+        ...a,
+        user: users.find((u) => String(u.id) === String(a.user_id)) || null,
+      }));
+    }
+  },
+
+  async updateAspirationStatus(id, status) {
+    try {
+      const data = await requestLive(`/admin/aspirations/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      });
+      return data.data;
+    } catch (err) {
+      if (!err.isUnavailable) throw err;
+      setApiMode('demo');
+      const user = getStoredUser();
+      if (!user || user.role !== 'admin') {
+        throw buildError('Akses ditolak. Khusus Admin (Pengurus UKM).', 403);
+      }
+      const list = readStore(KEYS.aspirations, SEED_ASPIRATIONS);
+      const users = readStore(KEYS.users, SEED_USERS);
+      let updated = null;
+      const next = list.map((a) => {
+        if (String(a.id) !== String(id)) return a;
+        updated = { ...a, status };
+        return updated;
+      });
+      if (!updated) throw buildError('Aspirasi tidak ditemukan.', 404);
+      writeStore(KEYS.aspirations, next);
+      return { ...updated, user: users.find((u) => String(u.id) === String(updated.user_id)) || null };
     }
   },
 };

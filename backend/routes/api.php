@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\ScheduleController;
 
@@ -28,6 +29,14 @@ Route::middleware('auth:api')->group(function () {
     Route::put('/me', [AuthController::class, 'updateProfile']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
+
+    // Member actions (daftar scrim/event & kirim aspirasi tanpa isi ulang nama/email)
+    Route::get('/member/registrations', [MemberController::class, 'myRegistrations']);
+    Route::post('/schedules/{id}/register', [MemberController::class, 'registerSchedule']);
+    Route::delete('/schedules/{id}/register', [MemberController::class, 'cancelSchedule']);
+
+    Route::get('/member/aspirations', [MemberController::class, 'myAspirations']);
+    Route::post('/aspirations', [MemberController::class, 'storeAspiration']);
 });
 
 // =========================================================
@@ -37,6 +46,8 @@ Route::middleware('auth:api')->group(function () {
 Route::middleware(['auth:api', 'admin'])->group(function () {
     Route::get('/admin/stats', [AdminController::class, 'stats']);
     Route::get('/admin/users', [AdminController::class, 'users']);
+    Route::get('/admin/aspirations', [AdminController::class, 'aspirations']);
+    Route::put('/admin/aspirations/{id}', [AdminController::class, 'updateAspirationStatus']);
 
     // CRUD Program Kerja + Upload Gambar
     Route::post('/programs', [ProgramController::class, 'store']);

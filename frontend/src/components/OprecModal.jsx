@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { X, UserPlus, MessageCircle, Radio } from 'lucide-react';
+import { X, UserPlus, MessageCircle, Radio, CheckCircle2 } from 'lucide-react';
 import { ORG_INFO } from '../data/seedData';
+import { useAuth } from '../context/AuthContext';
 
 export default function OprecModal({ open, onClose }) {
+  const { user, isAuthenticated } = useAuth();
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -46,10 +48,24 @@ export default function OprecModal({ open, onClose }) {
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
-          <Link to="/register" onClick={onClose} className="btn-primary w-full">
-            <UserPlus className="h-4 w-4" />
-            Daftar Akun Anggota (Otomatis User)
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  Kamu sudah terdaftar sebagai <strong>Member: {user?.name}</strong> (Divisi {user?.division || 'Umum'}).
+                </span>
+              </div>
+              <Link to="/profile" onClick={onClose} className="btn-primary w-full">
+                Buka Profil &amp; Riwayat Kegiatan
+              </Link>
+            </>
+          ) : (
+            <Link to="/register" onClick={onClose} className="btn-primary w-full">
+              <UserPlus className="h-4 w-4" />
+              Daftar Akun Anggota (Otomatis User)
+            </Link>
+          )}
           <a
             href={`https://wa.me/${ORG_INFO.whatsappNumber}?text=Halo%20Admin%20Cyber%20Esport%20UKM%2C%20saya%20ingin%20tanya%20soal%20pendaftaran%20divisi.`}
             target="_blank"

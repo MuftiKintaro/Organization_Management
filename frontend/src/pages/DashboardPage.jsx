@@ -22,6 +22,7 @@ import {
   Swords,
   MapPin,
   Database,
+  MessageSquareText,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -42,6 +43,7 @@ const TABS = [
   { key: 'overview', label: 'Ringkasan Statistik', icon: LayoutDashboard },
   { key: 'programs', label: 'Program Kerja', icon: FolderKanban },
   { key: 'schedules', label: 'Jadwal Scrim & Turnamen', icon: CalendarDays },
+  { key: 'aspirations', label: 'Aspirasi Anggota', icon: MessageSquareText },
   { key: 'users', label: 'Data Anggota', icon: Users },
 ];
 
@@ -57,6 +59,7 @@ export default function DashboardPage() {
   const [programs, setPrograms] = useState([]);
   const [schedules, setSchedules] = useState([]);
   const [users, setUsers] = useState([]);
+  const [aspirations, setAspirations] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [apiMode, setApiMode] = useState(getApiMode());
 
@@ -93,6 +96,8 @@ export default function DashboardPage() {
     time: '',
     opponent: '',
     location: '',
+    room_link: '',
+    captain_contact: '',
   });
   const [schedSaving, setSchedSaving] = useState(false);
 
@@ -112,16 +117,18 @@ export default function DashboardPage() {
   const loadAll = useCallback(async () => {
     setDataLoading(true);
     try {
-      const [s, p, sc, u] = await Promise.all([
+      const [s, p, sc, u, asp] = await Promise.all([
         adminApi.stats(),
         programsApi.list(),
         schedulesApi.list(),
         adminApi.users(),
+        adminApi.aspirations(),
       ]);
       setStats(s);
       setPrograms(p);
       setSchedules(sc);
       setUsers(u);
+      setAspirations(asp);
       setApiMode(getApiMode());
     } catch (err) {
       toast.error(err.message || 'Gagal memuat data dashboard.');
@@ -258,6 +265,8 @@ export default function DashboardPage() {
       time: '',
       opponent: '',
       location: '',
+      room_link: '',
+      captain_contact: '',
     });
     setSchedModalOpen(true);
   }
@@ -272,8 +281,20 @@ export default function DashboardPage() {
       time: item.time || '',
       opponent: item.opponent || '',
       location: item.location || '',
+      room_link: item.room_link || '',
+      captain_contact: item.captain_contact || '',
     });
     setSchedModalOpen(true);
+  }
+
+  async function handleAspirationStatus(id, status) {
+    try {
+      const updated = await adminApi.updateAspirationStatus(id, status);
+      setAspirations((prev) => prev.map((a) => (a.id === id ? updated : a)));
+      toast.success('Status aspirasi berhasil diperbarui.');
+    } catch (err) {
+      toast.error(err.message || 'Gagal memperbarui status aspirasi.');
+    }
   }
 
   async function submitSchedule(e) {
@@ -904,7 +925,54 @@ export default function DashboardPage() {
           )}
 
           {/* =====================================================
-              TAB 4: DATA ANGGOTA (Read-Only)
+              TAB 4: ASPIRASI ANGGOTA
+              ===================================================== */}
+          {activeTab === 'aspirations' && (
+            <div className="space-y-4">
+              {aspirations.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-obsidian-700 bg-obsidian-850 py-12 text-center text-sm text-slate-400">
+                  Belum ada aspirasi atau saran dari anggota.
+                </div>
+              ) : (
+                aspirations.map((asp) => (
+                  <article
+                    key={asp.id}
+                    className="rounded-2xl border border-obsidian-700/80 bg-obsidian-850 p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded bg-obsidian-900 px-2 py-0.5 text-[10px] font-bold uppercase text-crimson-300">
+                          {asp.category}
+                        </span>
+                        <span className="text-xs font-semibold text-white">
+                          {asp.user?.name || 'Anggota'}
+                        </span>
+                        <span className="text-xs text-slate-500">
+                          ({asp.user?.email || '-'} • Divisi {asp.user?.division || 'Umum'})
+                        </span>
+                      </div>
+                      <select
+                        value={asp.status}
+                        onChange={(e) => handleAspirationStatus(asp.id, e.target.value)}
+                        className="input-dark w-auto py-1 text-xs"
+                      >
+                        <option value="Menunggu">Menunggu</option>
+                        <option value="Ditinjau">Ditinjau</option>
+                        <option value="Selesai">Selesai</option>
+                      </select>
+                    </div>
+                    <h3 className="mt-3 text-base font-bold text-white">{asp.subject}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                      {asp.message}
+                    </p>
+                  </article>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* =====================================================
+              TAB 5: DATA ANGGOTA (Read-Only)
               ===================================================== */}
           {activeTab === 'users' && (
             <div className="space-y-5">
@@ -921,11 +989,12 @@ export default function DashboardPage() {
 
               <div className="overflow-hidden rounded-2xl border border-obsidian-700/80 bg-obsidian-850">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-left text-sm">
+                  <table className="w-full min-w-[640px] text-left text-sm">
                     <thead className="border-b border-obsidian-800 bg-obsidian-900 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       <tr>
                         <th className="px-5 py-3.5">Nama</th>
                         <th className="px-4 py-3.5">Email</th>
+                        <th className="px-4 py-3.5">Divisi</th>
                         <th className="px-4 py-3.5">Role</th>
                         <th className="px-5 py-3.5">Terdaftar</th>
                       </tr>
@@ -935,6 +1004,11 @@ export default function DashboardPage() {
                         <tr key={u.id} className="transition hover:bg-white/[0.02]">
                           <td className="px-5 py-3.5 font-semibold text-white">{u.name}</td>
                           <td className="px-4 py-3.5 text-slate-400">{u.email}</td>
+                          <td className="px-4 py-3.5">
+                            <span className="rounded-md border border-obsidian-700 bg-obsidian-900 px-2.5 py-0.5 text-xs font-medium text-slate-300">
+                              {u.division || 'Umum'}
+                            </span>
+                          </td>
                           <td className="px-4 py-3.5">
                             <RoleBadge role={u.role} />
                           </td>
@@ -1243,6 +1317,32 @@ export default function DashboardPage() {
                   value={schedForm.location}
                   onChange={(e) => setSchedForm({ ...schedForm, location: e.target.value })}
                   placeholder="Contoh: Lab Multimedia / Discord"
+                  className="input-dark"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                  Link Room / Discord (Khusus Member Login)
+                </label>
+                <input
+                  type="text"
+                  value={schedForm.room_link}
+                  onChange={(e) => setSchedForm({ ...schedForm, room_link: e.target.value })}
+                  placeholder="https://discord.gg/..."
+                  className="input-dark"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                  Kontak Kapten / PIC (Khusus Member Login)
+                </label>
+                <input
+                  type="text"
+                  value={schedForm.captain_contact}
+                  onChange={(e) => setSchedForm({ ...schedForm, captain_contact: e.target.value })}
+                  placeholder="Contoh: Raka — WA 0812-3456-7801 / Discord @raka"
                   className="input-dark"
                 />
               </div>

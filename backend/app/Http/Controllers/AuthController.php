@@ -16,12 +16,14 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name'     => 'required|string|max:100',
             'email'    => 'required|email|max:150|unique:users,email',
+            'division' => 'nullable|in:Valorant,MLBB,Caster,Umum',
             'password' => 'required|string|min:6|confirmed',
         ], [
             'name.required'      => 'Nama lengkap wajib diisi.',
             'email.required'     => 'Email wajib diisi.',
             'email.email'        => 'Format email tidak valid.',
             'email.unique'       => 'Email sudah terdaftar. Silakan gunakan email lain atau login.',
+            'division.in'        => 'Divisi tidak valid.',
             'password.required'  => 'Password wajib diisi.',
             'password.min'       => 'Password minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
@@ -32,6 +34,7 @@ class AuthController extends Controller
             'email'    => strtolower($validated['email']),
             'password' => Hash::make($validated['password']),
             'role'     => 'user',
+            'division' => $validated['division'] ?? 'Umum',
         ]);
 
         /** @var mixed $guard */
@@ -95,10 +98,12 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name'             => 'required|string|max:100',
+            'division'         => 'nullable|in:Valorant,MLBB,Caster,Umum',
             'current_password' => 'nullable|required_with:new_password|string',
             'new_password'     => 'nullable|string|min:6|confirmed',
         ], [
             'name.required'                  => 'Nama lengkap wajib diisi.',
+            'division.in'                    => 'Divisi harus Valorant, MLBB, Caster, atau Umum.',
             'current_password.required_with' => 'Password saat ini wajib diisi untuk mengganti password.',
             'new_password.min'               => 'Password baru minimal 6 karakter.',
             'new_password.confirmed'         => 'Konfirmasi password baru tidak cocok.',
@@ -114,6 +119,9 @@ class AuthController extends Controller
         }
 
         $user->name = $validated['name'];
+        if (array_key_exists('division', $validated) && ! empty($validated['division'])) {
+            $user->division = $validated['division'];
+        }
         $user->save();
 
         return response()->json([
